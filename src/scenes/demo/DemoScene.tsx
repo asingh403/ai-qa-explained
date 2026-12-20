@@ -66,6 +66,33 @@ function ExampleCase() {
   </section>
 }
 
+const hopSeconds = 0.4
+const revealSeconds = 0.10
+const bubbleTraversalSeconds = 6
+
+function streamBubbles(link: SVGSVGElement) {
+  const path = link.querySelector<SVGPathElement>('.workflow-link-line')!
+  const reveal = link.querySelector<SVGRectElement>('.workflow-link-reveal')!
+  const length = path.getTotalLength()
+  const samples = Array.from({ length: 101 }, (_, i) => path.getPointAtLength(length * i / 100))
+  const bubbles = Array.from(link.querySelectorAll('circle'), (circle, index) => ({
+    circle, x: circle.cx.baseVal.value, y: circle.cy.baseVal.value,
+    drift: Math.sin(index * 7.8) * 1.4,
+  }))
+  // Translate the original dots along the existing curve without changing its geometry.
+  return (phase: number) => {
+    const front = reveal.x.baseVal.value + reveal.width.baseVal.value
+    bubbles.forEach(({ circle, x, y, drift }, index) => {
+      const position = ((phase + index / bubbles.length) % 1) * 100
+      const i = Math.floor(position)
+      const dx = gsap.utils.interpolate(samples[i].x, samples[i + 1].x, position - i) - x
+      const dy = gsap.utils.interpolate(samples[i].y, samples[i + 1].y, position - i) + drift - y
+      circle.style.visibility = x + dx <= front ? 'visible' : 'hidden'
+      circle.style.transform = `translate(${dx}px, ${dy}px)`
+    })
+  }
+}
+
 export function DemoScene() {
   const { state, dispatch } = usePresentation()
   const { step, revision } = state
@@ -82,13 +109,16 @@ export function DemoScene() {
     const animation = gsap.context(() => {
       const timeline = gsap.timeline()
       if (step > 1) {
+        // Keep the rails fixed. Only the bubbles follow the reveal front.
+        gsap.set('.workflow-connector.is-current .workflow-link > g', { clipPath: 'none' })
+        const pulse = '.workflow-connector.is-current .workflow-pulse'
+        gsap.set(pulse, { strokeDasharray: '0.01 110' })
         timeline.fromTo('.workflow-connector.is-current .workflow-link-reveal',
-          { attr: { width: 0 } }, { attr: { width: 108 }, duration: 1.2, ease: 'none' })
-        // A negative dash offset moves the highlight towards the right-hand endpoint.
-        timeline.fromTo('.workflow-connector.is-current .workflow-pulse',
-          { strokeDashoffset: 10 }, { strokeDashoffset: -100, duration: 1.2, ease: 'none' }, 0)
+          { attr: { width: 0 } }, { attr: { width: 108 }, duration: hopSeconds, ease: 'none' })
+        timeline.fromTo(pulse,
+          { strokeDashoffset: 0 }, { strokeDashoffset: -100, duration: hopSeconds, ease: 'none' }, 0)
       }
-      timeline.from('.workflow-node[aria-current="step"]', { opacity: 0, y: 6, duration: 0.42 })
+      timeline.from('.workflow-node[aria-current="step"]', { opacity: 0, y: 6, duration: revealSeconds })
       if (step === nodes.length) {
         timeline.from('.demo-example', { opacity: 0, y: 6, duration: 0.46 })
         timeline.eventCallback('onComplete', ready)
@@ -96,6 +126,34 @@ export function DemoScene() {
     }, scene)
     return () => animation.revert()
   }, [step, revision, reduced, dispatch])
+
+  // Keep ambient motion independent of the finite timeline that enables Finish.
+  useLayoutEffect(() => {
+    const scene = root.current
+    if (!scene || reduced || step < 2) return
+    const links = Array.from(scene.querySelectorAll<SVGSVGElement>('.workflow-link'))
+    const streams = links.map(streamBubbles)
+    const icons = Array.from(scene.querySelectorAll<SVGSVGElement>('.workflow-node svg'))
+    const connectedAt = gsap.ticker.time + hopSeconds + revealSeconds
+    function update(time: number) {
+      // A shared clock keeps earlier hops in phase as new steps are revealed.
+      streams.forEach((draw, index) => draw(time / bubbleTraversalSeconds + index * 0.13))
+      icons.forEach((icon, index) => {
+        if (time < connectedAt && (step === 2 || index === step - 1)) return
+        icon.style.opacity = String(0.88 + 0.12 * Math.cos(Math.PI * (time - index * 0.16)))
+      })
+    }
+    update(gsap.ticker.time)
+    gsap.ticker.add(update)
+    return () => {
+      gsap.ticker.remove(update)
+      icons.forEach(icon => icon.style.removeProperty('opacity'))
+      links.forEach(link => link.querySelectorAll('circle').forEach(dot => {
+        dot.style.removeProperty('transform')
+        dot.style.removeProperty('visibility')
+      }))
+    }
+  }, [step, revision, reduced])
 
   return <div className="demo-scene" ref={root} data-step={step}>
     <ol className="workflow-nodes" aria-label="Verified source workflow">

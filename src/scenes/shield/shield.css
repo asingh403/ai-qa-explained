@@ -13,9 +13,10 @@
   font-size: clamp(14px, 1.4vw, 20px);
 }
 .shield-controls button[aria-pressed="true"] { border-bottom-color: currentColor; background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 8px 8px 0 0; }
-.shield-scene [data-outcome="allowed"] { --outcome-color: var(--success); }
-.shield-scene [data-outcome="blocked"] { --outcome-color: var(--error); }
-.shield-scene [data-outcome="unavailable"] { --outcome-color: var(--warning); }
+.shield-scene [data-tone="success"], .shield-scene[data-tone="success"] { --outcome-color: var(--success); }
+.shield-scene [data-tone="model"], .shield-scene[data-tone="model"] { --outcome-color: var(--model); }
+.shield-scene [data-tone="error"], .shield-scene[data-tone="error"] { --outcome-color: var(--error); }
+.shield-scene [data-tone="warning"], .shield-scene[data-tone="warning"] { --outcome-color: var(--warning); }
 .shield-scene [data-outcome="pending"] { --outcome-color: var(--flow); }
 .shield-route {
   --stream-overlap: clamp(20px, 3.1vw, 49px);
@@ -32,7 +33,7 @@
   fill: var(--stream-color, var(--flow));
   overflow: visible;
 }
-.shield-stream[data-stream="outgoing"] { --stream-color: var(--success); }
+.shield-stream { --stream-color: var(--outcome-color); }
 .shield-input .shield-stream { width: calc(100% + var(--stream-overlap)); }
 .shield-destination .shield-stream {
   width: calc(100% + var(--stream-overlap));
@@ -43,7 +44,7 @@
 .shield-moving-signal { filter: drop-shadow(0 0 5px var(--stream-color, var(--flow))); }
 .shield-stream[data-moving="false"] .shield-moving-signal { visibility: hidden; }
 .shield-figure { position: relative; z-index: 1; margin: 0; color: var(--outcome-color); }
-.shield-figure svg { display: block; width: min(100%, 310px); height: min(32vh, 278px); filter: drop-shadow(0 8px 16px color-mix(in srgb, currentColor 16%, transparent)); margin-inline: auto; }
+.shield-figure svg { display: block; width: min(100%, 310px); height: min(28vh, 264px); filter: drop-shadow(0 8px 16px color-mix(in srgb, currentColor 16%, transparent)); margin-inline: auto; }
 .shield-outer, .shield-inner { fill: currentColor; }
 .shield-outer { opacity: 0.16; }
 .shield-inner { opacity: 0.27; }
@@ -61,8 +62,8 @@
   color: var(--outcome-color);
   font-size: clamp(13px, 1.25vw, 18px);
 }
-.shield-request { margin: 12px 0 0; color: var(--secondary); font-size: clamp(14px, 1.2vw, 18px); }
-.shield-request span {
+.shield-request { margin: 4px 0 0; color: var(--secondary); font-size: clamp(14px, 1.2vw, 18px); }
+.shield-request > span:first-child {
   color: var(--flow);
   font: 600 12px var(--body);
   text-transform: uppercase;
@@ -80,7 +81,7 @@
 .shield-recovery { display: flex; align-items: center; gap: 8px; color: var(--flow); padding-top: 8px; border-top: 1px solid var(--border); }
 .shield-recovery svg { flex: 0 0 auto; }
 @media (min-width: 900px) and (max-height: 790px) {
-  .shield-figure svg { height: min(30vh, 232px); }
+  .shield-figure svg { height: min(25vh, 210px); }
 }
 @media (max-width: 640px) {
   .shield-route { --stream-overlap: 8px; grid-template-columns: minmax(0, 1fr) minmax(88px, 31%) minmax(0, 1fr); }
@@ -93,4 +94,81 @@
   .shield-stream { height: 42px; }
   .shield-label-examples { grid-template-columns: 1fr; gap: 15px; }
   .shield-review { padding-bottom: 8px; }
+}
+.shield-art { position: relative; }
+.shield-trail, .shield-impact { fill: var(--outcome-color); }
+.shield-hotspot {
+  position: absolute; left: 50%; top: 74%; transform: translate(-50%, -50%);
+  border-radius: 50%; padding: 0; color: var(--flow);
+}
+
+.shield-hotspot::before, .shield-hotspot::after {
+  content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  border: 1px solid currentColor; animation: shield-ripple 2.4s ease-out infinite;
+}
+.shield-hotspot::after { animation-delay: -1.2s; }
+.shield-hotspot, .shield-hotspot:enabled:hover { background: radial-gradient(circle, #49dbff 6px, #0369a1 7px, transparent 8px); }
+.shield-hotspot span {
+  position: absolute; top: 94%; width: max-content; max-width: 85vw; background: var(--text);
+  color: var(--background); padding: 6px 10px; border-radius: 6px; font-size: 14px;
+  visibility: hidden; pointer-events: none; z-index: 1;
+}
+.shield-hotspot:is(:hover,:focus-visible) span { visibility: visible; }
+@keyframes shield-ripple {
+  from { transform: scale(1); opacity: 1; box-shadow: 0 0 8px currentColor; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+[data-paused="true"] .shield-hotspot::before, [data-paused="true"] .shield-hotspot::after { animation-play-state: paused; }
+.shield-request mark { color: var(--outcome-color); font-weight: 600; background: transparent; text-decoration: underline; }
+.shield-transform { display: grid; }
+.shield-transform > div { grid-area: 1 / 1; }
+.shield-original { opacity: 0; }
+.shield-clean { color: var(--model); font-weight: 600; }
+.shield-request small { display: block; margin-top: 4px; font-size: 14px; }
+.scenario-dialog {
+  width: min(1100px, calc(100% - 32px)); max-height: 90svh;
+  text-align: left; background: color-mix(in srgb, var(--background) 95%, transparent);
+  box-shadow: 0 24px 100px #0004; padding: clamp(18px, 3vw, 40px);
+}
+.scenario-dialog[open] { animation: shield-open 220ms ease-out; }
+@keyframes shield-open { from { opacity: 0; transform: scale(.97); } }
+.scenario-dialog::backdrop { background: #080d1980; backdrop-filter: blur(9px); }
+.scenario-dialog h2 { padding-right: 46px; }
+.scenario-toolbar { position: sticky; top: 0; height: 0; z-index: 2; }
+.scenario-close { position: absolute; top: -6px; right: -6px; border-radius: 50%; border: 1px solid var(--border); }
+.scenario-dialog { overscroll-behavior: contain; }
+.scenario-dialog p { margin: 8px 0 24px; }
+.scenario-dialog .scenario-note { margin: 20px 0 0; font-size: 15px; }
+.scenario-dialog table { width: 100%; border-collapse: collapse; line-height: 1.4; }
+.scenario-dialog :is(th,td) { padding: 16px 12px; }
+.scenario-dialog thead { color: var(--secondary); font-size: 15px; }
+.scenario-dialog th:first-child { width: 20%; }
+.scenario-dialog th:nth-child(2) { width: 34%; }
+.scenario-dialog tbody tr { cursor: pointer; border-top: 1px solid var(--border); transition: background-color 150ms; }
+.scenario-dialog tbody tr:is(:hover,:focus-within) { background: var(--surface); }
+.scenario-dialog tr[data-selected="true"] {
+  background: color-mix(in srgb, var(--outcome-color) 9%, transparent);
+  box-shadow: inset 3px 0 var(--outcome-color);
+}
+.scenario-dialog tbody button { text-align: left; color: var(--outcome-color); background: transparent; padding: 0; font-weight: 600; }
+.scenario-dialog svg { flex: none; }
+.scenario-dialog td:last-child { position: relative; padding-right: 36px; }
+.scenario-dialog td svg { position: absolute; top: calc(50% - 9px); right: 8px; color: var(--outcome-color); }
+@media (max-width: 899px) {
+  .shield-controls { flex-wrap: wrap; gap: 4px; }
+  .scenario-dialog thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .scenario-dialog :is(tbody,tr,td,th:first-child) { display: block; width: 100%; }
+  .scenario-dialog tbody :is(th,td) { padding-block: 4px; }
+  .scenario-dialog tbody th:first-child { padding-right: 44px; }
+  .scenario-dialog tbody tr { padding-bottom: 12px; overflow-wrap: anywhere; }
+  .scenario-dialog td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--secondary); font-weight: 600; }
+}
+@media (max-width: 640px) {
+  .shield-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .shield-controls button { padding-inline: 2px; }
+  .shield-request { overflow-wrap: anywhere; }
+  .shield-hotspot { top: 76%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shield-hotspot::before, .shield-hotspot::after { animation: none; }
 }

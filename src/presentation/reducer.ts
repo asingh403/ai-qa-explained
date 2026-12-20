@@ -7,12 +7,20 @@ export function reducer(state: State, action: Action): State {
   const index = scenes.findIndex(scene => scene.id === state.page)
   const complete = state.step === getScene(state.page).steps
   const position = (page: State['page'], step: number, playing = false): State => ({
-    ...state, page, step, playing, overlay: false, revision: state.revision + 1,
+    ...state, page, step, playing, overlay: false, shieldExplorer: false, revision: state.revision + 1,
     retrievalK: page === state.page ? state.retrievalK : defaultK,
     moderationOutcome: page === state.page ? state.moderationOutcome : defaultOutcome,
   })
 
+  if (state.shieldExplorer && action.type !== 'moderation-outcome') {
+    if (action.type === 'dismiss-shield') return { ...state, shieldExplorer: false }
+    if (action.type !== 'navigate') return state
+  }
   switch (action.type) {
+    case 'explore-shield':
+      return state.page === 'ai-shield' && !state.overlay && state.step !== 3
+        ? { ...state, shieldExplorer: true } : state
+    case 'dismiss-shield': return state
     case 'pause': return state.playing ? { ...state, playing: false } : state
     case 'demo-ready':
       return state.page === 'live-demo' && complete && action.revision === state.revision
@@ -26,7 +34,7 @@ export function reducer(state: State, action: Action): State {
   if (state.overlay) return state
   switch (action.type) {
     case 'retrieval-k': return state.page === 'evaluation' ? { ...state, retrievalK: action.k } : state
-    case 'moderation-outcome': return state.page === 'ai-shield' ? { ...state, moderationOutcome: action.outcome } : state
+    case 'moderation-outcome': return state.page === 'ai-shield' ? { ...position(state.page, 2), moderationOutcome: action.outcome } : state
     case 'next': {
       const next = scenes[index + 1]
       if (!complete) return position(state.page, state.step + 1)

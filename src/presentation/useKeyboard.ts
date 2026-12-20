@@ -8,7 +8,7 @@ export function useKeyboard(exitFullscreen: () => Promise<void>, options: {
   const { closingDialogOpen, configurationOpen, configureDemo } = options
   useLayoutEffect(() => {
     function handle(event: KeyboardEvent) {
-      if (state.overlay || event.defaultPrevented || event.repeat || event.isComposing ||
+      if (state.shieldExplorer || state.overlay || event.defaultPrevented || event.repeat || event.isComposing ||
           event.altKey || event.ctrlKey || event.metaKey) return
       const target = event.target
       if (target instanceof Element && target.closest('input, select, textarea, [contenteditable], [role="menu"]')) return
@@ -32,5 +32,5 @@ export function useKeyboard(exitFullscreen: () => Promise<void>, options: {
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
-  }, [state.overlay, dispatch, exitFullscreen, closingDialogOpen, configurationOpen, configureDemo])
+  }, [state.shieldExplorer, state.overlay, dispatch, exitFullscreen, closingDialogOpen, configurationOpen, configureDemo])
 }

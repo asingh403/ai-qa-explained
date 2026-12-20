@@ -6,11 +6,11 @@ Owner: Ashutosh Singh
 ## Current state
 
 - Last accepted phase: P5 v1
-- Current approved specification: P6 v1 with CR-001 through CR-006 v1
-- Work state: CR-006 v1 accepted. CR-005 v1 accepted. CR-001 acceptance received, with visual closure pending Final-Slide.pdf or an explicit waiver.
-- Implementation authorization: CR-006 v1 complete. No further implementation authorized.
-- Pending human acceptance: CR-004 v1, CR-003 v1, CR-002 v1 and updated P6 v1.
-- Next permitted work: Await owner direction. No phase transition or deployment.
+- Current approved specification: P6 v1 with CR-001 through CR-007 v1
+- Work state: CR-007 v1 implemented for review. CR-006 v1 accepted. CR-005 v1 accepted. CR-001 acceptance received, with visual closure pending Final-Slide.pdf or an explicit waiver.
+- Implementation authorization: CR-007 v1 Slide 4 only.
+- Pending human acceptance: CR-007 v1, CR-004 v1, CR-003 v1, CR-002 v1 and updated P6 v1.
+- Next permitted work: Owner review of CR-007. No phase transition or deployment.
 
 ## Approval log
 
@@ -30,6 +30,7 @@ Owner: Ashutosh Singh
 | CR-004 | v1 | Owner approved CR-004 implementation and confirmed Chivo Mono in chat | Offline typography only |
 | CR-005 | v1 | Owner approved CR-005 implementation in chat | Ten-second confetti and glittering star |
 | CR-006 | v1 | APPROVE CR-006 SPEC v1 | Local browser favicon |
+| CR-007 | v1 | APPROVE CR-007 SPEC v1 | Interactive Slide 4 moderation scenarios |
 
 ## Acceptance history
 
@@ -85,6 +86,8 @@ Owner: Ashutosh Singh
 - CR-005 v1: [Celebration specification](phases/CR-005.md) and [verification](evidence/CR-005/verification.md).
 
 - CR-006 v1: [Favicon specification](phases/CR-006.md) and [verification](evidence/CR-006/verification.md).
+
+- CR-007 v1: [Moderation scenarios](phases/CR-007.md) and [verification](evidence/CR-007/verification.md).
 
 ## Open dependencies
 

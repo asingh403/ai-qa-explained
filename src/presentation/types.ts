@@ -9,6 +9,7 @@ export type State = {
   playing: boolean
   theme: Theme
   overlay: boolean
+  shieldExplorer?: boolean
   revision: number
   retrievalK: RetrievalK
   moderationOutcome: ModerationOutcome
@@ -18,7 +19,7 @@ export type Action =
   | { type: 'navigate'; page: Page }
   | { type: 'theme' }
   | { type: 'demo-ready'; revision: number }
-  | { type: 'pause' }
+  | { type: 'pause' | 'explore-shield' | 'dismiss-shield' }
   | { type: 'retrieval-k'; k: RetrievalK }
   | { type: 'moderation-outcome'; outcome: ModerationOutcome }
   | { type: 'auto'; revision: number }
