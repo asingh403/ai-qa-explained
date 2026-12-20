@@ -1,0 +1,81 @@
+.stage:has(.demo-scene) .scene-viewport { padding-block: 8px; }
+.demo-scene { width: 100%; }
+.workflow-nodes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.workflow-position { position: relative; min-width: 0; min-height: 184px; }
+.workflow-position:nth-child(even) .workflow-node { padding-top: 64px; }
+.workflow-position [data-tone="flow"], .workflow-position[data-tone="flow"] { --node-color: var(--flow); }
+.workflow-position [data-tone="success"], .workflow-position[data-tone="success"] { --node-color: var(--success); }
+.workflow-position [data-tone="warning"], .workflow-position[data-tone="warning"] { --node-color: var(--warning); }
+.workflow-position [data-tone="model"], .workflow-position[data-tone="model"] { --node-color: var(--model); }
+.workflow-node { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 0; gap: 4px; z-index: 1; }
+.workflow-node svg {
+  display: block;
+  background: radial-gradient(circle, color-mix(in srgb, var(--node-color) 20%, transparent), transparent 70%);
+  color: var(--node-color);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--node-color) 33%, transparent));
+}
+.workflow-node[aria-current="step"] svg {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--node-color) 66%, transparent));
+}
+.workflow-node h2 { margin: 8px 0 0; font: 600 clamp(14px, 1.42vw, 23px)/1.1 var(--body); }
+.workflow-node > span { color: var(--secondary); font-size: clamp(14px, 1.11vw, 18px); }
+.workflow-node-pending { margin-top: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.workflow-connector { position: absolute; left: calc(-50% + 25px); width: calc(100% - 50px); top: 12px; height: 82px; }
+.workflow-link { width: 100%; height: 100%; overflow: visible; }
+.workflow-link path { fill: none; stroke: var(--node-color); }
+.workflow-link-glow { opacity: 0.22; stroke-width: 9px; }
+.workflow-link-line { opacity: 0.8; stroke-width: 1.7px; vector-effect: non-scaling-stroke; }
+.workflow-pulse { stroke-dasharray: 10 110; stroke-dashoffset: -100; stroke-width: 4px; stroke-linecap: round; }
+.workflow-link circle { fill: var(--node-color); opacity: 0.78; }
+.demo-step-detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--secondary);
+  font-size: 15px;
+}
+.demo-step-detail svg { color: var(--flow); flex: 0 0 auto; }
+.demo-example {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px 24px;
+  align-items: center;
+  width: min(1070px, 100%);
+  margin: 7px auto 0;
+  padding: 16px 20px;
+  text-align: left;
+  border-block: 1px solid var(--border);
+  background: var(--surface);
+}
+.demo-example h2 { margin: 0; font: 500 clamp(17px, 1.65vw, 24px) var(--heading); }
+.demo-example p { margin: 4px 0 0; color: var(--secondary); line-height: 1.35; font-size: clamp(13px, 1.15vw, 17px); }
+.demo-example-rows { display: grid; gap: 8px; }
+.demo-example-rows > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 13px; }
+.demo-example-rows code { font: 500 clamp(14px, 1.18vw, 17px) var(--mono); }
+.demo-example-rows strong { color: var(--success); font-size: clamp(14px, 1.18vw, 17px); }
+@media (max-width: 899px) {
+  .workflow-nodes { grid-template-columns: 1fr; justify-items: start; }
+  .workflow-position { width: 100%; min-height: auto; }
+  .workflow-position .workflow-node[data-revealed="false"] { display: none; }
+  .workflow-position:nth-child(n) .workflow-node {
+    grid-template-columns: 30px 1fr;
+    justify-items: start;
+    gap: 1px 12px;
+    padding-block: 5px;
+    text-align: left;
+  }
+  .workflow-node svg { grid-row: 1 / span 2; width: 28px; height: 28px; align-self: center; }
+  .workflow-node h2 { margin: 0; }
+  .workflow-position .workflow-connector { display: none; }
+  .workflow-position:has(.workflow-connector) .workflow-node { border-top: 1px solid var(--border); }
+  .demo-example { grid-template-columns: 1fr; }
+  .demo-step-detail { justify-content: flex-start; text-align: left; margin-top: 9px; }
+}

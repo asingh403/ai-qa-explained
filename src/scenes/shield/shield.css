@@ -1,0 +1,96 @@
+.stage:has(.shield-scene) .scene-viewport { padding-block: 8px; }
+.shield-scene { width: 100%; }
+.shield-controls {
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 3.2vw, 49px);
+  margin-bottom: 4px;
+}
+.shield-controls button {
+  color: var(--outcome-color);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: clamp(14px, 1.4vw, 20px);
+}
+.shield-controls button[aria-pressed="true"] { border-bottom-color: currentColor; background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 8px 8px 0 0; }
+.shield-scene [data-outcome="allowed"] { --outcome-color: var(--success); }
+.shield-scene [data-outcome="blocked"] { --outcome-color: var(--error); }
+.shield-scene [data-outcome="unavailable"] { --outcome-color: var(--warning); }
+.shield-scene [data-outcome="pending"] { --outcome-color: var(--flow); }
+.shield-route {
+  --stream-overlap: clamp(20px, 3.1vw, 49px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 24%) minmax(0, 1fr);
+  align-items: center;
+}
+.shield-channel { min-width: 0; min-height: 106px; align-content: center; }
+.shield-channel h2 { margin: 0 0 2px; font: 600 clamp(16px, 1.65vw, 25px)/1.15 var(--body); }
+.shield-stream {
+  display: block;
+  width: 100%;
+  height: 62px;
+  fill: var(--stream-color, var(--flow));
+  overflow: visible;
+}
+.shield-stream[data-stream="outgoing"] { --stream-color: var(--success); }
+.shield-input .shield-stream { width: calc(100% + var(--stream-overlap)); }
+.shield-destination .shield-stream {
+  width: calc(100% + var(--stream-overlap));
+  margin-inline-start: calc(-1 * var(--stream-overlap));
+}
+.shield-wave { opacity: 0.26; }
+.shield-wave-outline { opacity: 0.68; fill: none; stroke: var(--stream-color, var(--flow)); stroke-width: 1.1; }
+.shield-moving-signal { filter: drop-shadow(0 0 5px var(--stream-color, var(--flow))); }
+.shield-stream[data-moving="false"] .shield-moving-signal { visibility: hidden; }
+.shield-figure { position: relative; z-index: 1; margin: 0; color: var(--outcome-color); }
+.shield-figure svg { display: block; width: min(100%, 310px); height: min(32vh, 278px); filter: drop-shadow(0 8px 16px color-mix(in srgb, currentColor 16%, transparent)); margin-inline: auto; }
+.shield-outer, .shield-inner { fill: currentColor; }
+.shield-outer { opacity: 0.16; }
+.shield-inner { opacity: 0.27; }
+.shield-rim { fill: none; stroke: currentColor; opacity: 0.42; stroke-width: 1.5; }
+.shield-mark { fill: none; stroke: var(--text); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.shield-figure figcaption { display: grid; gap: 2px; margin-top: 4px; }
+.shield-figure figcaption strong { font: 600 clamp(17px, 1.55vw, 23px) var(--body); }
+.shield-figure figcaption span { font: 500 13px var(--body); color: var(--secondary); }
+.shield-stop {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  color: var(--outcome-color);
+  font-size: clamp(13px, 1.25vw, 18px);
+}
+.shield-request { margin: 12px 0 0; color: var(--secondary); font-size: clamp(14px, 1.2vw, 18px); }
+.shield-request span {
+  color: var(--flow);
+  font: 600 12px var(--body);
+  text-transform: uppercase;
+  margin-right: 5px;
+}
+.shield-review { text-align: left; width: min(1100px, 100%); margin: 15px auto 0; }
+.shield-review h2 { margin: 0; font: 600 clamp(23px, 2.4vw, 34px)/1.12 var(--heading); }
+.shield-review p { margin: 5px 0 0; color: var(--secondary); line-height: 1.35; }
+.shield-label-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 18px 0 12px; }
+.shield-label-examples section { border-top: 2px solid var(--model); padding-top: 10px; }
+.shield-label-examples h3 { font: 600 clamp(19px, 1.8vw, 25px) var(--heading); margin: 0; }
+.shield-label-examples dl { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-block: 12px; }
+.shield-label-examples dt { font: 500 13px var(--body); color: var(--secondary); }
+.shield-label-examples dd { margin: 2px 0 0; font-weight: 600; }
+.shield-recovery { display: flex; align-items: center; gap: 8px; color: var(--flow); padding-top: 8px; border-top: 1px solid var(--border); }
+.shield-recovery svg { flex: 0 0 auto; }
+@media (min-width: 900px) and (max-height: 790px) {
+  .shield-figure svg { height: min(30vh, 232px); }
+}
+@media (max-width: 640px) {
+  .shield-route { --stream-overlap: 8px; grid-template-columns: minmax(0, 1fr) minmax(88px, 31%) minmax(0, 1fr); }
+  .shield-controls { gap: 5px; margin: 10px 0; }
+  .shield-controls button { padding-inline: 8px; }
+  .shield-figure svg { height: 135px; }
+  .shield-channel h2 { font-size: 14px; }
+  .shield-stop { flex-direction: column; gap: 4px; font-size: 12px; }
+  .shield-stop svg { width: 20px; height: 20px; }
+  .shield-stream { height: 42px; }
+  .shield-label-examples { grid-template-columns: 1fr; gap: 15px; }
+  .shield-review { padding-bottom: 8px; }
+}
