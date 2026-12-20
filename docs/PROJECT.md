@@ -80,11 +80,12 @@ Restore the precondition independently before each test.
    Label all illustrative measurements.
 
 4. AI-Shield, three minutes.
-   Allowed continues. Blocked and Unavailable stop retrieval and
-   generation while moderation is enabled.
-   Distinguish policy rejection from failure. Demonstrate recovery,
-   false positives and false negatives against human labels.
-   Label unsupported policy examples as simulations.
+   CR-007 v1 adds four simulated prompt policies. Allowed proceeds,
+   Prompt Injection blocks, PII Detected illustrates masking before
+   continuing, and Unsupported Domain rejects. Clearly label the
+   illustrative policies and explain the verified email-blocking rule.
+   The payment switch enforces duplicate-payment rules. Preserve human
+   label comparisons, recovery and all real failure safeguards.
 
 5. Test Case Generator, five minutes.
    Verify the typed-input path with moderation enabled, retrieval,

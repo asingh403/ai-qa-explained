@@ -30,3 +30,18 @@ test('autoplay stops at boundary and old scheduled events are ignored', () => {
   expect(reducer(dialog, { type: 'next' })).toBe(dialog)
   expect(reducer(dialog, { type: 'close' })).toMatchObject({ step: 1, overlay: false, playing: false })
 })
+
+test('CR007 explorer preserves playback on dismissal and invalidates stale advances on selection', () => {
+  const shield = { ...start, page: 'ai-shield' as const, playing: true }
+  const open = reducer(shield, { type: 'explore-shield' })
+  expect(reducer(open, { type: 'auto', revision: 0 })).toBe(open)
+  expect(reducer(open, { type: 'next' })).toBe(open)
+  expect(reducer(open, { type: 'dismiss-shield' })).toMatchObject(shield)
+  const action = { type: 'moderation-outcome', outcome: 'pii-detected' } as const
+  const result = reducer(open, action)
+  expect(result).toMatchObject({ step: 2, playing: false, shieldExplorer: false, revision: 1 })
+  expect(reducer(result, action).revision).toBe(2)
+  expect(reducer(result, { type: 'replay' }).moderationOutcome).toBe('pii-detected')
+  expect(reducer(result, { type: 'navigate', page: 'testing' }).moderationOutcome).toBe('allowed')
+  expect(reducer(start, action)).toBe(start)
+})

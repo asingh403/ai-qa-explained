@@ -11,15 +11,15 @@ import { defaultOutcome } from '../scenes/shield/fixture'
 
 function initialState(): State {
   return { page: pageFromHash(location.hash), step: 1, playing: false,
-    overlay: false, theme: readTheme(), revision: 0, retrievalK: defaultK, moderationOutcome: defaultOutcome }
+    overlay: false, shieldExplorer: false, theme: readTheme(), revision: 0, retrievalK: defaultK, moderationOutcome: defaultOutcome }
 }
 
 export function PresentationProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
   useTheme(state.theme)
   useHashNavigation(state.page, dispatch)
-  const seconds = state.page === 'evaluation' || state.page === 'live-demo' ? 10
+  const seconds = state.page === 'evaluation' ? 10
     : state.page === 'testing' || state.page === 'ai-shield' ? 8 : 3
-  usePlaybackController(state.revision, state.playing, dispatch, seconds)
+  usePlaybackController(state.revision, state.playing && !state.shieldExplorer, dispatch, seconds)
   return <PresentationContext.Provider value={{ state, dispatch }}>{children}</PresentationContext.Provider>
 }
